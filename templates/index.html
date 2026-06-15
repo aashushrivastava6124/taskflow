@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TaskFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="corner top-left">
+    <svg width="220" height="220" viewBox="0 0 220 220" fill="none">
+      <circle cx="0" cy="0" r="180" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="130" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="80" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+      <circle cx="60" cy="30" r="6" fill="rgba(255,255,255,0.2)"/>
+      <circle cx="30" cy="80" r="4" fill="rgba(255,255,255,0.15)"/>
+      <circle cx="100" cy="60" r="3" fill="rgba(255,255,255,0.18)"/>
+    </svg>
+  </div>
+  <div class="corner top-right">
+    <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
+      <rect x="60" y="10" width="50" height="50" rx="10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" transform="rotate(20 85 35)"/>
+      <rect x="100" y="60" width="70" height="70" rx="14" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" transform="rotate(-15 135 95)"/>
+      <circle cx="160" cy="30" r="8" fill="rgba(255,200,100,0.2)"/>
+      <circle cx="130" cy="70" r="5" fill="rgba(255,150,200,0.2)"/>
+    </svg>
+  </div>
+  <div class="corner bottom-left">
+    <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
+      <polygon points="0,200 80,200 0,120" fill="rgba(255,255,255,0.05)"/>
+      <polygon points="0,200 130,200 0,70" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      <circle cx="50" cy="170" r="5" fill="rgba(255,255,255,0.15)"/>
+    </svg>
+  </div>
+  <div class="corner bottom-right">
+    <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
+      <line x1="200" y1="200" x2="60" y2="80" stroke="rgba(255,255,255,0.07)" stroke-width="1.5"/>
+      <line x1="200" y1="160" x2="100" y2="60" stroke="rgba(255,255,255,0.05)" stroke-width="1.5"/>
+      <circle cx="160" cy="170" r="6" fill="rgba(200,180,255,0.25)"/>
+      <circle cx="130" cy="190" r="4" fill="rgba(255,180,200,0.2)"/>
+    </svg>
+  </div>
+
+  <div class="bg-dots"></div>
+
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="10" fill="white" fill-opacity="0.15"/>
+          <path d="M10 18L15 23L26 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="18" cy="18" r="11" stroke="white" stroke-width="1.5" fill="none" opacity="0.5"/>
+        </svg>
+      </div>
+      <span class="logo-text">TaskFlow</span>
+    </div>
+    <p class="tagline">Plan it. Do it. Own it.</p>
+
+    <div class="card">
+
+      <!-- top bar with greeting and logout -->
+      <div class="topbar">
+        <span class="greeting">👋 Hey, <b>{{ current_user.username }}</b></span>
+        <a href="/logout" class="btn-logout">Log out</a>
+      </div>
+
+      <!-- Add task form -->
+      <form action="/add" method="POST" class="add-form">
+        <input type="text" name="task" placeholder="What needs to be done?" autofocus>
+        <button type="submit">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="margin-right:6px;vertical-align:-2px">
+            <path d="M8 2v12M2 8h12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Add
+        </button>
+      </form>
+
+      <p class="section-label">📋 Your tasks</p>
+
+      <ul class="task-list">
+        {% for task in tasks %}
+          <li class="task-item {% if task.done %}done{% endif %}">
+            <span class="task-text">{{ task.text }}</span>
+            <div class="actions">
+              {% if not task.done %}
+                <a href="/complete/{{ task.id }}" class="complete">✓ Done</a>
+              {% endif %}
+              <a href="/delete/{{ task.id }}" class="delete">✕</a>
+            </div>
+          </li>
+        {% else %}
+          <li class="empty">
+            <span class="empty-icon">🎯</span>
+            No tasks yet — add one above!
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if tasks %}
+      <div class="stats">
+        <span>Total: <b>{{ tasks|length }}</b></span>
+        <span>Done: <b>{{ tasks|selectattr('done')|list|length }}</b></span>
+        <span>Remaining: <b>{{ tasks|rejectattr('done')|list|length }}</b></span>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</body>
+</html>
